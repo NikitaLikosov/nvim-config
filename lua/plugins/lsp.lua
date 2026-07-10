@@ -14,6 +14,18 @@ return {
       ensure_installed = { "vtsls", "lua_ls" },
       -- ВОТ ОНО: автоматически вызывает vim.lsp.enable() для всего, что скачано
       automatic_installation = true,
+      servers = {
+        vtsls = {
+          settings = {
+            typescript = {
+              tsserver = {
+                maxTsServerMemory = 8192
+              },
+            },
+          },
+        },
+      },
+
     },
     config = function(_, opts)
       require("mason").setup()
