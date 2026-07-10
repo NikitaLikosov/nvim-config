@@ -12,20 +12,8 @@ return {
     opts = {
       -- Список серверов, которые Mason поставит сам при запуске
       ensure_installed = { "vtsls", "lua_ls" },
-      -- ВОТ ОНО: автоматически вызывает vim.lsp.enable() для всего, что скачано
-      automatic_installation = true,
-      servers = {
-        vtsls = {
-          settings = {
-            typescript = {
-              tsserver = {
-                maxTsServerMemory = 8192
-              },
-            },
-          },
-        },
-      },
-
+      -- Автоматически вызывает vim.lsp.enable() для установленных серверов
+      automatic_enable = true,
     },
     config = function(_, opts)
       require("mason").setup()
@@ -39,7 +27,19 @@ return {
     "neovim/nvim-lspconfig",
     lazy = false, -- КРИТИЧНО: конфиги должны быть доступны сразу для vim.lsp.enable
     config = function()
-      -- Включаем сервер
+      -- vtsls: поднимаем лимит памяти tsserver.
+      -- Дефолт vtsls = 3072 МБ (--max-old-space-size), что мало для больших
+      -- проектов и приводит к падению по OOM. Настройка доставляется серверу
+      -- через vim.lsp.config, а НЕ через opts mason-lspconfig (там её никто не читает).
+      vim.lsp.config("vtsls", {
+        settings = {
+          typescript = {
+            tsserver = {
+              maxTsServerMemory = 8192,
+            },
+          },
+        },
+      })
       vim.lsp.enable("vtsls")
 
       -- Для других серверов (например, lua_ls) можно сделать аналогично
