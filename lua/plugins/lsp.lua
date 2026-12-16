@@ -27,6 +27,14 @@ return {
     "neovim/nvim-lspconfig",
     lazy = false, -- КРИТИЧНО: конфиги должны быть доступны сразу для vim.lsp.enable
     config = function()
+      -- Прокидываем completion-capabilities от blink.cmp во все серверы.
+      -- Если blink ещё не загружен (грузится по InsertEnter) — pcall тихо пропустит;
+      -- Neovim всё равно домёржит client capabilities при подключении сервера.
+      local ok, blink = pcall(require, "blink.cmp")
+      if ok then
+        vim.lsp.config("*", { capabilities = blink.get_lsp_capabilities() })
+      end
+
       -- vtsls: поднимаем лимит памяти tsserver.
       -- Дефолт vtsls = 3072 МБ (--max-old-space-size), что мало для больших
       -- проектов и приводит к падению по OOM. Настройка доставляется серверу
