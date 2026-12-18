@@ -12,7 +12,7 @@ return {
     local snacks_terminal_opts = {
       win = {
         style = "float", -- плавающее окно вместо соседнего сплита
-        enter = false,
+        enter = true,
       },
     }
 
@@ -20,35 +20,31 @@ return {
     vim.g.opencode_opts = {
       server = {
         start = function()
-          require("snacks.terminal").open(opencode_cmd, snacks_terminal_opts)
+          require("snacks.terminal").toggle(opencode_cmd, snacks_terminal_opts)
         end,
       },
     }
 
-    -- Required for `opts.events.reload`.
-    vim.o.autoread = true
-
-    -- Recommended/example keymaps.
-    vim.keymap.set({ "n", "x" }, "<C-a>", function() require("opencode").ask("@this: ", { submit = true }) end,
-      { desc = "Ask opencode" })
-    vim.keymap.set({ "n", "x" }, "<C-x>", function() require("opencode").select() end,
-      { desc = "Execute opencode action…" })
+    -- OpenCode keymaps (<leader>a prefix)
+    -- Ask: input prompt with @this context
+    vim.keymap.set({ "n", "x" }, "<leader>aa", function() require("opencode").ask("@this: ") end,
+      { desc = "Ask OpenCode…" })
+    -- Select: picker of prompts (review, fix, explain...) + commands
+    vim.keymap.set({ "n", "x" }, "<leader>as", function() require("opencode").select() end,
+      { desc = "Select OpenCode…" })
+    -- Toggle floating TUI (normal mode)
+    vim.keymap.set("n", "<leader>ao", function()
+      require("snacks.terminal").toggle(opencode_cmd, snacks_terminal_opts)
+    end, { desc = "Toggle OpenCode TUI" })
+    -- Toggle floating TUI (terminal mode — single key so space isn't eaten)
     vim.keymap.set({ "n", "t" }, "<C-.>", function()
       require("snacks.terminal").toggle(opencode_cmd, snacks_terminal_opts)
-    end, { desc = "Toggle opencode" })
-
+    end, { desc = "Toggle OpenCode TUI" })
+    -- Operator: send range to opencode (e.g. goip = inner paragraph)
     vim.keymap.set({ "n", "x" }, "go", function() return require("opencode").operator("@this ") end,
-      { expr = true, desc = "Add range to opencode" })
+      { expr = true, desc = "Send range to OpenCode" })
+    -- Send current line to opencode
     vim.keymap.set("n", "goo", function() return require("opencode").operator("@this ") .. "_" end,
-      { expr = true, desc = "Add line to opencode" })
-
-    vim.keymap.set("n", "<S-C-u>", function() require("opencode").command("session.half.page.up") end,
-      { desc = "opencode half page up" })
-    vim.keymap.set("n", "<S-C-d>", function() require("opencode").command("session.half.page.down") end,
-      { desc = "opencode half page down" })
-
-    -- You may want these if you stick with the opinionated "<C-a>" and "<C-x>" above — otherwise consider "<leader>o".
-    vim.keymap.set("n", "+", "<C-a>", { desc = "Increment", noremap = true })
-    vim.keymap.set("n", "-", "<C-x>", { desc = "Decrement", noremap = true })
+      { expr = true, desc = "Send line to OpenCode" })
   end,
 }
